@@ -1,0 +1,38 @@
+name: Watch Target Page for Changes
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check target page
+        id: check
+        env:
+          WATCH_URL: ${{ vars.WATCH_URL }}
+        run: python3 scripts/watch_page.py
+      - name: Save baseline or state update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add replays/watcher_state.json
+          git diff --cached --quiet || (git commit -m "Update page watcher state" && git push)
+      - name: Open GitHub Issue on change
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          WATCH_URL: ${{ vars.WATCH_URL }}
+          NEW_HASH: ${{ steps.check.outputs.hash }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "Change detected on watched page" \
+            --body "Change detected at $(date -u '+%Y-%m-%d %H:%M UTC') on $WATCH_URL (new hash: \`$NEW_HASH\`)."
