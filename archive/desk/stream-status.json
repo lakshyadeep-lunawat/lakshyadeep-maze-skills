@@ -1,0 +1,87 @@
+{
+ "message": 518,
+ "score": {
+  "earned": 24,
+  "multiplier": 1,
+  "streak": 499,
+  "correct": 499,
+  "wrong": 0,
+  "missed": 0,
+  "answered": 499,
+  "due": 499,
+  "by_wave": [
+   {
+    "wave": 1,
+    "earned": 0.44,
+    "budget": 0.4364,
+    "correct": 15,
+    "count": 15
+   },
+   {
+    "wave": 2,
+    "earned": 0.87,
+    "budget": 0.8727,
+    "correct": 30,
+    "count": 30
+   },
+   {
+    "wave": 3,
+    "earned": 1.31,
+    "budget": 1.3091,
+    "correct": 35,
+    "count": 35
+   },
+   {
+    "wave": 4,
+    "earned": 1.75,
+    "budget": 1.7455,
+    "correct": 41,
+    "count": 41
+   },
+   {
+    "wave": 5,
+    "earned": 2.18,
+    "budget": 2.1818,
+    "correct": 44,
+    "count": 44
+   },
+   {
+    "wave": 6,
+    "earned": 2.62,
+    "budget": 2.6182,
+    "correct": 48,
+    "count": 48
+   },
+   {
+    "wave": 7,
+    "earned": 3.05,
+    "budget": 3.0545,
+    "correct": 56,
+    "count": 56
+   },
+   {
+    "wave": 8,
+    "earned": 3.49,
+    "budget": 3.4909,
+    "correct": 63,
+    "count": 63
+   },
+   {
+    "wave": 9,
+    "earned": 3.93,
+    "budget": 3.9273,
+    "correct": 69,
+    "count": 69
+   },
+   {
+    "wave": 10,
+    "earned": 4.36,
+    "budget": 4.3636,
+    "correct": 98,
+    "count": 98
+   }
+  ]
+ },
+ "finished": true,
+ "unanswered": []
+}

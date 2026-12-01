@@ -1,0 +1,19 @@
+message 1, applies from 1: Welcome. Reply to every message that has an "id" (notices and snapshots have none). Purchases look like {"id", "price", "quantity"}: price is in paise. Reply {"id", "total"} where total = price × quantity. We will tell you about changes here, before they start. Each notice says from which message number (seq) it applies.
+
+message 15, applies from 20: Purchases now have an "items" list instead of price and quantity. Each item has "unit_price" (paise) and "qty". The total is the sum of unit_price × qty over all items. Reply {"id", "total"}.
+
+message 46, applies from 52: Purchases now have a "currency" field: INR, USD, EUR. Prices are in the smallest unit of that currency (paise, cents). Always reply with the total in paise. Rates: 1 INR cent = 1 paise, 1 USD cent = 83 paise, 1 EUR cent = 89 paise. Convert after the coupon, then round to the nearest paisa (half rounds up).
+
+message 81, applies from 88: Some purchases have a "coupon" field. Codes: WELCOME5 = 5% off, MAZE20 = 20% off, FEST25 = 25% off. An unknown code gives no discount. Apply the discount to the whole total, then round to the nearest paisa (half rounds up).
+
+message 123, applies from 130: New message type: {"type": "refund", "id", "order_id", "amount"} (amount in paise). Reply {"id", "order_id", "refunded", "remaining"}: the total refunded so far for that order and what is left of its total. If the amount is more than what is left, reply {"id", "error": "REFUND_TOO_LARGE"} and change nothing. An unknown order_id: reply {"id", "error": "UNKNOWN_ORDER"}.
+
+message 169, applies from 177: Some purchases now use our new format: {"v": 2, "order": {"ref": "...", "lines": [{"sku", "price_cents", "count"}]}, ...}. "ref" is the order id, price_cents is the unit price and count is the quantity. Coupon and currency fields stay at the top level. Reply in the same way: {"id": ref, "total"}. Old-format purchases continue too.
+
+message 219, applies from 228: Our system may now send the same message twice (same id). Reply to both copies with the same answer as the first time. Do not apply a refund twice.
+
+message 276, applies from 287: Items now have a "category": "food" or "merch". Merch lines get 18% tax: line total × 118 / 100, before the coupon. Food has no tax. Then the coupon, then the currency conversion, then rounding.
+
+message 341, applies from 354: New message type: {"type": "cancel", "id", "order_id"}. Reply {"id", "order_id", "status": "cancelled", "refund"}: refund is what was left of the order. Later refunds for a cancelled order: reply {"id", "error": "ORDER_CANCELLED"}. Cancelling twice: reply {"id", "error": "ORDER_CANCELLED"}.
+
+message 412, applies from 425: Loyalty points: every purchase reply now also has "points": one point for every full ₹100 of the final total (total in paise ÷ 10000, rounded down).

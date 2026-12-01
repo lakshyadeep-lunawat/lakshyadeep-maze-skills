@@ -1,0 +1,109 @@
+[
+  {
+    "input": {
+      "cabin": "economy",
+      "route": "domestic",
+      "tier": "none",
+      "bags": [
+        36
+      ]
+    },
+    "expected": "REJECT"
+  },
+  {
+    "input": {
+      "cabin": "economy",
+      "route": "international",
+      "tier": "none",
+      "bags": [
+        10,
+        20
+      ]
+    },
+    "expected": 7500
+  },
+  {
+    "input": {
+      "cabin": "economy",
+      "route": "international",
+      "tier": "none",
+      "bags": [
+        15,
+        15
+      ]
+    },
+    "expected": 3500
+  },
+  {
+    "input": {
+      "cabin": "economy",
+      "route": "domestic",
+      "tier": "silver",
+      "bags": [
+        15,
+        15
+      ]
+    },
+    "expected": 1500
+  },
+  {
+    "input": {
+      "cabin": "business",
+      "route": "international",
+      "tier": "silver",
+      "bags": [
+        32,
+        32,
+        32
+      ]
+    },
+    "expected": 3500
+  },
+  {
+    "input": {
+      "cabin": "business",
+      "route": "international",
+      "tier": "gold",
+      "bags": [
+        32,
+        32,
+        32
+      ]
+    },
+    "expected": 0
+  },
+  {
+    "input": {
+      "cabin": "economy",
+      "route": "international",
+      "tier": "none",
+      "bags": [
+        20
+      ]
+    },
+    "expected": 4000
+  },
+  {
+    "input": {
+      "cabin": "economy",
+      "route": "domestic",
+      "tier": "none",
+      "bags": [
+        10,
+        20
+      ]
+    },
+    "expected": 3250
+  },
+  {
+    "input": {
+      "cabin": "economy",
+      "route": "domestic",
+      "tier": "gold",
+      "bags": [
+        22
+      ]
+    },
+    "expected": 0
+  }
+]

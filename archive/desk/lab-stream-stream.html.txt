@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>API desk · ROE Maze</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M11 6L3 16l8 10M21 6l8 10-8 10' stroke='%237c4ddc' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/maze/lab/lab.css">
+  <style>
+    body { --accent: light-dark(#6a3fd0, #b494ff); }
+    #code { min-height: 280px; font-size: 13px; tab-size: 2; }
+    .live { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    @media (max-width: 900px) { .live { grid-template-columns: 1fr; } }
+    .feed { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow: auto; font: 12px/1.45 var(--mono); }
+    .feed li { padding: 5px 8px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 4.5em 1fr 4.5em; gap: 8px; }
+    .feed li.ok .st { color: var(--green); } .feed li.bad .st { color: var(--red); } .feed li.wait .st { color: var(--muted); }
+    .feed li.notice { background: color-mix(in oklab, var(--accent) 12%, transparent); }
+    .feed code { overflow-wrap: anywhere; }
+    .notices li { margin: 6px 0; padding: 8px; border-left: 4px solid var(--accent); background: var(--bg); border-radius: 6px; font-size: 14px; }
+    .mult { font: 800 28px var(--mono); color: var(--accent); }
+    .big { font: 800 28px var(--mono); }
+    .waves { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+    .waves span { height: 26px; border-radius: 4px; background: var(--bg2); border: 1px solid var(--line); position: relative; overflow: hidden; }
+    .waves span i { position: absolute; inset: auto 0 0 0; background: var(--accent); }
+    @keyframes flash { from { box-shadow: 0 0 0 3px var(--green); } }
+    .flash { animation: flash .8s; }
+  </style>
+</head>
+<body>
+<script type="module">
+import { $, $$, api, agentDocs, back, clock, esc, header, noTicket, ticket, toast, wireAgentDocs } from "/maze/lab/lab.js";
+header({ emoji: "⚡", title: "API desk: keep the integration alive" });
+const main = document.createElement("main"); document.body.append(main);
+const STARTER = `// Called once for every message, in order. Return the reply for messages with an "id".
+// "state" is an object you can keep things in (it is rebuilt when you deploy new code).
+function process(message, state) {
+  if (!message.id) return null; // notices and snapshots: no reply
+  return { id: message.id, total: message.price * message.quantity };
+}`;
+let T = null, A = null, worker = null, version = 0, code = localStorage.getItem("maze-stream-code") ?? STARTER;
+const history = [], replies = new Map(), status = new Map(), notices = [];
+let after = 0, timer = null, busy = false, stuck = false;
+
+// ---------- the handler runs in a Web Worker: an infinite loop cannot freeze the page, and we can replace it ----------
+const WORKER = `let fn = null, state = {};
+onmessage = (e) => {
+  const d = e.data;
+  if (d.kind === "deploy") { try { fn = new Function(d.code + "\\n;return typeof process === 'function' ? process : null;")(); if (!fn) throw new Error("Define a function called process(message, state)."); state = {};
+      for (const m of d.replay) { try { fn(structuredClone(m), state); } catch {} } postMessage({ kind: "deployed" }); } catch (err) { postMessage({ kind: "error", error: String(err.message ?? err) }); } return; }
+  if (d.kind === "run") { let reply = null, error = null; try { reply = fn ? fn(structuredClone(d.body), state) : null; reply = reply === undefined ? null : JSON.parse(JSON.stringify(reply)); } catch (err) { error = String(err.message ?? err); } postMessage({ kind: "reply", seq: d.seq, reply, error }); }
+};`;
+const workerUrl = URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" }));
+let pending = null;
+function startWorker(src, replay) {
+  worker?.terminate();
+  const w = new Worker(workerUrl);
+  worker = w;
+  return new Promise((resolve) => {
+    // A timeout is the only way to notice a handler stuck in a loop (the worker cannot report it).
+    const t = setTimeout(() => { w.terminate(); if (worker === w) worker = null; resolve({ ok: false, error: "Your code took too long while replaying earlier messages (an endless loop?)." }); }, 4000);
+    w.onmessage = (e) => { if (e.data.kind === "deployed") { clearTimeout(t); resolve({ ok: true }); } else if (e.data.kind === "error") { clearTimeout(t); resolve({ ok: false, error: e.data.error }); } else if (e.data.kind === "reply" && pending) { pending(e.data); } };
+    w.postMessage({ kind: "deploy", code: src, replay });
+  });
+}
+function runOne(seq, body) {
+  return new Promise((resolve) => {
+    const w = worker;
+    if (!w) return resolve({ seq, reply: null, error: "No code deployed." });
+    // Per-message time limit: terminate a stuck handler so the page keeps working.
+    const t = setTimeout(() => { pending = null; stuck = true; w.terminate(); if (worker === w) worker = null; resolve({ seq, reply: null, error: "Your handler took more than 1 second. Fix it and deploy again." }); }, 1000);
+    pending = (d) => { if (d.seq !== seq) return; clearTimeout(t); pending = null; resolve(d); };
+    w.postMessage({ kind: "run", seq, body });
+  });
+}
+async function deploy(src) {
+  code = src; localStorage.setItem("maze-stream-code", src);
+  const r = await startWorker(src, history.map((h) => h.body));
+  if (!r.ok) { $("#deploy-msg").innerHTML = `<span class="bad">${esc(r.error)}</span>`; toast(r.error, "bad"); return false; }
+  version++; stuck = false;
+  $("#deploy-msg").innerHTML = `<span class="good">Version ${version} deployed${history.length ? `, after replaying ${history.length} earlier messages to rebuild state` : ""}.</span>`;
+  $("#code")?.classList.add("flash"); setTimeout(() => $("#code")?.classList.remove("flash"), 800);
+  return true;
+}
+window.mazeStream = { deploy: (src) => { $("#code").value = src; return deploy(src); }, history: () => history.map((h) => h.body), code: () => code };
+
+// ---------- page ----------
+async function load() {
+  T = await api("stream", "task");
+  clock(T.ends_at, T.now);
+  A = T.attempt;
+  main.innerHTML = `
+    <section class="card" style="--i:0"><h2>A customer sends you messages. Answer them.</h2>
+      <p>For up to 15 minutes, a customer's system sends JSON messages. Your code must reply to each message that has an <code>id</code>, within a few seconds. The customer changes the rules as you go. They tell you in a <b>notice</b> in the stream, a little before the change starts. Update your code and deploy it while the messages keep coming.</p>
+      <ul class="rules"><li>Each correct reply earns a small share of ${T.marks} marks. Later waves are harder and worth more. A faster stream is not worth more.</li>
+        <li>A wrong or missing reply earns nothing and lowers your reliability by 10% (never below 70%). Five correct replies in a row raise it again.</li>
+        <li>You get <b>one attempt</b> in this maze. You can stop and bank your marks at any time. Your marks reach the maze while you play, and when you stop.</li>
+        <li>Your code runs in your browser. You can also skip this page and write your own client with the API below.</li></ul>
+      <div class="prompt">${esc(T.rules)}</div></section>
+    <section class="card" style="--i:1"><h2>Your handler</h2>
+      <textarea id="code" spellcheck="false" aria-label="Your handler code">${esc(code)}</textarea>
+      <div class="row"><button class="btn" id="sandbox">Test on sample messages (free)</button><button class="btn go" id="deploy">Deploy</button><span id="deploy-msg" class="small"></span></div>
+      <div id="sandbox-out"></div></section>
+    <section class="card" style="--i:2" id="live-card"></section>
+    ${agentDocs("stream", ["task   →  rules, sandbox {messages, expected}, attempt", "start  →  begins your one attempt (3 s later)", "sync   {after: last seq you have, responses: [{seq, reply}], deploy?: {version}}  →  new messages, results, score", "finish →  stop and bank"])}`;
+  $("#code").onkeydown = (e) => { if (e.key === "Tab") { e.preventDefault(); const el = e.target, s = el.selectionStart; el.setRangeText("  ", s, el.selectionEnd, "end"); } if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); $("#deploy").click(); } };
+  $("#deploy").onclick = () => deploy($("#code").value);
+  $("#sandbox").onclick = sandboxTest;
+  wireAgentDocs("stream");
+  renderLive();
+  if (A && !A.finished) resume();
+}
+
+async function sandboxTest() {
+  const src = $("#code").value;
+  const prev = worker;
+  worker = null;
+  const r = await startWorker(src, []);
+  if (!r.ok) { $("#sandbox-out").innerHTML = `<p class="bad">${esc(r.error)}</p>`; worker = prev; return; }
+  const { messages, expected } = T.sandbox;
+  let ok = 0, n = 0; const fails = [];
+  for (const [i, m] of messages.entries()) {
+    const out = await runOne(-1 - i, m);
+    if (!expected[i]) continue;
+    n++;
+    const good = out.reply && Object.entries(expected[i]).every(([k, v]) => String(out.reply[k]) === String(v));
+    if (good) ok++; else if (fails.length < 6) fails.push({ m, want: expected[i], got: out.error ? { error: out.error } : out.reply });
+  }
+  worker?.terminate(); worker = null;
+  if (A && !A.finished) await deploy(code);
+  $("#sandbox-out").innerHTML = `<p><b>${ok} of ${n}</b> sample replies are right. <span class="muted">These samples use the first rules and a few early changes (not your live stream).</span></p>${fails.map((f) => `<div class="msg bad small"><code>${esc(JSON.stringify(f.m))}</code><br>expected <code>${esc(JSON.stringify(f.want))}</code><br>got <code>${esc(JSON.stringify(f.got))}</code></div>`).join("")}`;
+}
+
+function renderLive() {
+  const el = $("#live-card");
+  const mazeLeft = Math.max(0, T.ends_at - (Date.now() + ((T.now ?? Date.now()) - Date.now())));
+  const late = mazeLeft < 15 * 60_000;
+  if (!A) { el.innerHTML = `<h2>The live stream</h2><p>When you are ready, deploy your code and start. The stream runs for 15 minutes. <b>You can go back to the maze and do other tasks while your code answers here</b>: keep this tab open. The first message comes 3 seconds after you start. You cannot restart.</p>${late ? `<p class="error">You have ${Math.floor(mazeLeft / 60000)} minutes left on your maze clock, less than the 15-minute stream. Messages after your time ends earn nothing.</p>` : ""}<div class="row"><button class="btn go" id="start">Start the live stream</button></div>`; $("#start").onclick = start; return; }
+  const s = A.score;
+  el.innerHTML = `<h2>The live stream ${A.finished ? "(finished)" : ""}</h2>
+    <div class="kpis"><div class="kpi"><b id="earned">${s.earned}</b><span>marks earned (of ${A.max_marks})</span></div><div class="kpi"><b class="mult" id="mult">${Math.round(s.multiplier * 100)}%</b><span>reliability</span></div><div class="kpi"><b id="streak">${s.streak}</b><span>correct in a row</span></div><div class="kpi"><b id="wave">${A.wave}</b><span>wave (of 10)</span></div><div class="kpi"><b id="left">–</b><span>time left</span></div></div>
+    <p class="small muted" style="margin:8px 0 4px">Marks by wave</p><div class="waves" id="waves"></div>
+    <p class="small"><span id="counts"></span></p>
+    <div class="row">${A.finished ? `<a class="btn go" href="${esc(back)}">Back to the maze</a>` : '<button class="btn warn" id="finish">Stop and bank my marks</button>'}</div>
+    <div class="live" style="margin-top:12px"><div><h3>Messages</h3><ul class="feed" id="feed"></ul></div><div><h3>Notices from the customer</h3><ol class="notices" id="notices"></ol></div></div>`;
+  if (!A.finished) { let armed = false; $("#finish").onclick = async () => { if (!armed) { armed = true; $("#finish").textContent = "Select again to stop (you cannot restart)"; setTimeout(() => { armed = false; if ($("#finish")) $("#finish").textContent = "Stop and bank my marks"; }, 4000); return; } clearInterval(timer); A = await api("stream", "finish"); renderLive(); paint(); toast(`Stopped. ${A.score.earned} marks banked in the maze.`, "good"); }; }
+  paint();
+}
+
+function paint() {
+  if (!A || !$("#earned")) return;
+  const s = A.score;
+  $("#earned").textContent = s.earned; $("#mult").textContent = `${Math.round(s.multiplier * 100)}%`; $("#streak").textContent = s.streak; $("#wave").textContent = A.wave;
+  $("#counts").textContent = `${s.correct} right · ${s.wrong} wrong · ${s.missed} missed · code version ${version}${stuck ? " · your handler is stuck: fix it and deploy" : ""}`;
+  $("#waves").innerHTML = s.by_wave.map((w) => `<span title="Wave ${w.wave}: ${w.earned} of ${w.budget.toFixed(2)} marks, ${w.correct} of ${w.count} right"><i style="height:${Math.round((100 * w.earned) / Math.max(0.01, w.budget))}%"></i></span>`).join("");
+  const left = Math.max(0, A.ends_at - Date.now()); $("#left").textContent = A.finished ? "0:00" : `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
+  $("#feed").innerHTML = history.slice(-60).reverse().map((h) => { const st = status.get(h.seq); const cls = h.deadline === null ? "notice" : st === true ? "ok" : st === false ? "bad" : "wait"; return `<li class="${cls}"><span>#${h.seq}</span><code>${esc(JSON.stringify(h.body).slice(0, 260))}${h.reply !== undefined ? `<br>→ ${esc(JSON.stringify(h.reply))}` : ""}</code><span class="st">${h.deadline === null ? "info" : st === true ? "right" : st === false ? "wrong" : "…"}</span></li>`; }).join("");
+  $("#notices").innerHTML = notices.map((n) => `<li><b>From message ${n.effective_from}:</b> ${esc(n.notice)}</li>`).join("");
+}
+
+async function start() {
+  if (!(await deploy($("#code").value))) return;
+  try { const r = await api("stream", "start"); A = r.attempt; renderLive(); resume(); }
+  catch (e) { toast(e.message, "bad"); }
+}
+
+async function resume() {
+  if (!worker) await deploy(code);
+  clearInterval(timer);
+  timer = setInterval(tick, 700);
+  tick();
+}
+
+async function tick() {
+  if (busy || !A || A.finished) return;
+  busy = true;
+  try {
+    const responses = [...replies.entries()].map(([seq, reply]) => ({ seq, reply }));
+    const r = await api("stream", "sync", { after, responses, deploy: { version } });
+    for (const x of r.results) { replies.delete(x.seq); if (x.ok !== null) status.set(x.seq, x.ok); }
+    A = { ...A, ...r };
+    for (const m of r.messages) {
+      if (m.seq <= after) continue;
+      after = m.seq;
+      const h = { ...m };
+      history.push(h);
+      if (m.body.notice) { notices.unshift(m.body); toast(`Notice: ${m.body.notice.slice(0, 140)}…`); }
+      if (stuck || !worker) continue;
+      const out = await runOne(m.seq, m.body);
+      if (m.deadline !== null) { h.reply = out.error ? { error: out.error } : out.reply; if (out.reply !== null && !out.error) replies.set(m.seq, out.reply); }
+    }
+    if (history.length > 2000) history.splice(0, history.length - 2000);
+    if (r.finished) { clearInterval(timer); renderLive(); toast(`The stream is over. ${A.score.earned} marks banked in the maze.`, "good"); }
+    paint();
+  } catch (e) { if (e.status === 401) { clearInterval(timer); toast(e.message, "bad"); } }
+  finally { busy = false; }
+}
+
+if (!ticket) noTicket("API desk");
+else load().catch((e) => { main.innerHTML = `<section class="card"><h2>We could not load the API desk</h2><p>${esc(e.message)}</p><p><a href="${esc(back)}">Back to the maze</a></p></section>`; });
+</script>
+</body>
+</html>

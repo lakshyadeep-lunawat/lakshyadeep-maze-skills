@@ -11,3 +11,5 @@
 - Never write links, tickets, keys, receipts or email addresses into files, tests, logs or commits.
 - Keep exam-specific wording inside that game's folder; shared code stays game-independent.
 - Map of the code: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How to add a game: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+- Also read [skills/tds-roe-game-solver/references/agent-playbook.md](skills/tds-roe-game-solver/references/agent-playbook.md) before playing so none of the 7 documented AI mistakes are repeated.

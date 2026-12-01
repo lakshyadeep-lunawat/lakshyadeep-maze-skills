@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Deployment desk · ROE Maze</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l5 9h-3v9h-4v-9h-3z' fill='%236d5bd0'/%3E%3Crect x='6' y='24' width='20' height='5' rx='2' fill='%236d5bd0'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/maze/lab/lab.css">
+  <style>
+    body { --accent: light-dark(#5b48c2, #a99bff); }
+    .asks li { margin: 6px 0; }
+    .checks li { list-style: none; margin: 4px 0; }
+    .checks .ok::before { content: "✓ "; color: var(--green, #2f9e44); font-weight: 700; }
+    .checks .bad::before { content: "✗ "; color: var(--red, #c92a2a); font-weight: 700; }
+    #url { width: min(36em, 100%); }
+    pre.file { max-height: 14em; overflow: auto; }
+  </style>
+</head>
+<body>
+<script type="module">
+import { $, agentDocs, api, clock, esc, header, noTicket, setLevel, ticket, toast, wireAgentDocs } from "/maze/lab/lab.js";
+header({ emoji: "🚀", title: "Deployment desk" });
+const main = document.createElement("main"); document.body.append(main);
+let T = null;
+
+function render(last = T.last) {
+  const t = T.task;
+  main.innerHTML = `
+    <section class="card" style="--i:0"><h2>Level ${T.level}: ${esc(t.title)}</h2>
+      <p>Build one GitHub Pages site and keep improving it. Each level adds something. We fetch your live site and check it ourselves. Checks are free (one every 10 seconds). If GitHub has not finished publishing, nothing is charged: wait a minute and check again.</p>
+      <p>Your code: <code>${esc(t.code)}</code> (it is not secret; it shows the site is yours).</p>
+      <ol class="asks">${t.asks.map((a) => `<li>${esc(a)}</li>`).join("")}</ol>
+      ${Object.entries(t.files ?? {}).map(([n, v]) => `<h3>${esc(n)}</h3><pre class="file">${esc(v)}</pre><button class="btn chip" data-copy="${esc(n)}">Copy ${esc(n)}</button>`).join("")}
+      ${Object.keys(T.best ?? {}).length ? `<p class="muted small">Best so far: ${Object.entries(T.best).map(([l, f]) => `level ${l}: ${Math.round(f * 100)}%`).join(" · ")}</p>` : ""}
+    </section>
+    <section class="card" style="--i:1"><h2>Check your site</h2>
+      <form id="f" class="row"><input id="url" placeholder="https://yourname.github.io/yourrepo/" value="${esc(T.site ?? localStorage.getItem("maze-deploy-url") ?? "")}" ${T.site && T.level > 1 ? "readonly" : ""} aria-label="Your site's address"><button class="btn go">Check my site</button></form>
+      <div id="result">${last ? result(last) : '<p class="muted">Not checked yet.</p>'}</div>
+      <details><summary>New to GitHub Pages?</summary><ol class="small"><li>Create a public repository on GitHub.</li><li>Add index.html.</li><li>Settings → Pages → Deploy from a branch → main / root → Save.</li><li>Wait 1–2 minutes. Your site is at https://&lt;your-github-name&gt;.github.io/&lt;repository&gt;/</li></ol></details>
+    </section>
+    ${agentDocs("deploy", ["task  →  level, code, asks, files, site, last result", "verify {url}  →  checks, gained, next level (free; one per 10 s)"])}`;
+  wireAgentDocs("deploy");
+  for (const b of main.querySelectorAll("[data-copy]")) b.onclick = async () => { await navigator.clipboard.writeText(t.files[b.dataset.copy]); toast("Copied.", "good"); };
+  $("#f").onsubmit = async (e) => {
+    e.preventDefault();
+    const url = $("#url").value.trim(); localStorage.setItem("maze-deploy-url", url);
+    $("#result").innerHTML = '<p class="muted">Checking your live site…</p>';
+    try {
+      const r = await api("deploy", "verify", { url });
+      toast(r.message, r.gained ? "good" : r.ready ? "" : "bad");
+      const lvl = T.level;
+      Object.assign(T, { level: r.level, site: r.site, task: r.task, best: r.best });
+      setLevel(T.level);
+      render({ checks: r.checks, ready: r.ready, level: lvl, message: r.message });
+    } catch (er) { $("#result").innerHTML = `<p class="error">${esc(er.message)}</p>`; toast(er.message, "bad"); }
+  };
+}
+function result(l) {
+  return `${l.message ? `<p><b>${esc(l.message)}</b></p>` : ""}<ul class="checks">${l.checks.map((c) => `<li class="${c.ok ? "ok" : "bad"}">Level ${c.level}: ${esc(c.id)}${c.ok ? "" : ` — ${esc(c.message)}`}</li>`).join("")}</ul>`;
+}
+
+async function load() {
+  T = await api("deploy", "task");
+  clock(T.ends_at, T.now); setLevel(T.level);
+  render();
+}
+if (!ticket) noTicket("Deployment desk"); else load().catch((e) => { main.innerHTML = `<section class="card"><p class="error">${esc(e.message)}</p></section>`; });
+</script>
+</body>
+</html>

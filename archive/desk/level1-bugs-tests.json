@@ -1,0 +1,65 @@
+[
+  {
+    "input": {
+      "units": 0,
+      "category": "domestic"
+    },
+    "expected": 158
+  },
+  {
+    "input": {
+      "units": 33,
+      "category": "domestic"
+    },
+    "expected": 163
+  },
+  {
+    "input": {
+      "units": 37,
+      "category": "domestic"
+    },
+    "expected": 178
+  },
+  {
+    "input": {
+      "units": 60,
+      "category": "domestic"
+    },
+    "expected": 263
+  },
+  {
+    "input": {
+      "units": 100,
+      "category": "domestic"
+    },
+    "expected": 410
+  },
+  {
+    "input": {
+      "units": 200,
+      "category": "domestic"
+    },
+    "expected": 935
+  },
+  {
+    "input": {
+      "units": 5000,
+      "category": "domestic"
+    },
+    "expected": 41255
+  },
+  {
+    "input": {
+      "units": 0,
+      "category": "commercial"
+    },
+    "expected": 158
+  },
+  {
+    "input": {
+      "units": 5000,
+      "category": "commercial"
+    },
+    "expected": 47292
+  }
+]

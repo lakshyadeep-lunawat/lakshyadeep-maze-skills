@@ -118,3 +118,9 @@ Details, the world's rules and fixes: [references/maze-playbook.md](references/m
 Say the marks from `ctl state`, what you solved, what you skipped, what is left for the user, and any clues the maze
 gave (`secret` items in the bag). The user saves the result: exam page, **Get my result from the maze**, **Check**,
 **Save**.
+
+## Mandatory Playbook & Past AI Mistakes
+- Read [references/agent-playbook.md](references/agent-playbook.md) once before driving.
+- Stop grinding routine desks once they reach mastery (~6 marks for Network, Checksum, Sales ledger, Whiteboard cipher; ~5 for Access log) and switch to `ctl auto explore` or `ctl auto off` so the autopilot does not waste walks on capped desks.
+- Answer `runs/desk/q-N.txt` into `a-N.txt` immediately (strict ~140s timeout) before starting any long walk.
+- List all gifts, perks, deploy desks, puzzle tables, and group games immediately and alert the human right away.

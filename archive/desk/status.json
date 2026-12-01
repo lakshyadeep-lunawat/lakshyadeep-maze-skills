@@ -1,0 +1,263 @@
+{
+ "marks": 118.7,
+ "seconds_left": 10,
+ "at": [
+  2,
+  18
+ ],
+ "room": "Open Office A1",
+ "solved": 67,
+ "wrong": 0,
+ "paused": false,
+ "labs": "labs: bugs, deploy, forecast, incident, stream; running: none; earned automatically: forecast 20.02, incident 20.51",
+ "bag": {
+  "secret:1": 1,
+  "secret:2": 1,
+  "secret:3": 1,
+  "secret:4": 1
+ },
+ "yours": [
+  {
+   "number": 1,
+   "kind": "website task",
+   "title": "Puzzle table",
+   "at": [
+    21,
+    30
+   ],
+   "detail": "Select Open the task. Put the puzzle together there. You get a code. Come back here and paste the code (the page can do it for you).\n'link N' gives the address. Paste the question there as 'solve <question>' for an answer, then hand in the code with 'code N <code>'.",
+   "guess": null
+  },
+  {
+   "number": 2,
+   "kind": "team door",
+   "title": "Vault (team door for 3 people)",
+   "at": [
+    21,
+    51
+   ],
+   "detail": "Needs other students standing on its squares.",
+   "guess": null
+  },
+  {
+   "number": 3,
+   "kind": "task",
+   "title": "Group jigsaw",
+   "at": [
+    7,
+    58
+   ],
+   "detail": "A big table for three people. Complete a jigsaw together. Each of you controls a different set of pieces. You cannot move another player's pieces. Use the group chat to coordinate. You have 4 minutes. Up to 12 marks for each player.",
+   "guess": null
+  },
+  {
+   "number": 4,
+   "kind": "task",
+   "title": "Group jigsaw",
+   "at": [
+    6,
+    50
+   ],
+   "detail": "A big table for three people. Complete a jigsaw together. Each of you controls a different set of pieces. You cannot move another player's pieces. Use the group chat to coordinate. You have 4 minutes. Up to 12 marks for each player.",
+   "guess": null
+  },
+  {
+   "number": 5,
+   "kind": "task",
+   "title": "Forensics desk",
+   "at": [
+    13,
+    44
+   ],
+   "detail": "Level 1. These questions are about what you have seen in the maze so far: rooms, signs, readings and announcements. When you are ready, select Start questions. The questions then stay the same until you answer them. If you have not seen enough for this level yet, explore more rooms (look around in them too), then come back.",
+   "guess": null
+  },
+  {
+   "number": 6,
+   "kind": "gift",
+   "title": "gift",
+   "at": [
+    52,
+    46
+   ],
+   "detail": "Take it in your browser (it may ask you to sign in).",
+   "guess": null
+  },
+  {
+   "number": 7,
+   "kind": "gift",
+   "title": "gift",
+   "at": [
+    72,
+    58
+   ],
+   "detail": "Take it in your browser (it may ask you to sign in).",
+   "guess": null
+  },
+  {
+   "number": 8,
+   "kind": "gift",
+   "title": "gift",
+   "at": [
+    53,
+    30
+   ],
+   "detail": "Take it in your browser (it may ask you to sign in).",
+   "guess": null
+  },
+  {
+   "number": 9,
+   "kind": "team door",
+   "title": "Fire door (team door for 2 people)",
+   "at": [
+    51,
+    29
+   ],
+   "detail": "Needs other students standing on its squares.",
+   "guess": null
+  },
+  {
+   "number": 10,
+   "kind": "gift",
+   "title": "gift",
+   "at": [
+    9,
+    5
+   ],
+   "detail": "Take it in your browser (it may ask you to sign in).",
+   "guess": null
+  },
+  {
+   "number": 11,
+   "kind": "gift",
+   "title": "gift",
+   "at": [
+    35,
+    1
+   ],
+   "detail": "Take it in your browser (it may ask you to sign in).",
+   "guess": null
+  },
+  {
+   "number": 12,
+   "kind": "gift",
+   "title": "gift",
+   "at": [
+    41,
+    20
+   ],
+   "detail": "Take it in your browser (it may ask you to sign in).",
+   "guess": null
+  },
+  {
+   "number": 13,
+   "kind": "gift",
+   "title": "gift",
+   "at": [
+    73,
+    28
+   ],
+   "detail": "Take it in your browser (it may ask you to sign in).",
+   "guess": null
+  },
+  {
+   "number": 14,
+   "kind": "task",
+   "title": "Group jigsaw",
+   "at": [
+    69,
+    24
+   ],
+   "detail": "A big table for three people. Complete a jigsaw together. Each of you controls a different set of pieces. You cannot move another player's pieces. Use the group chat to coordinate. You have 4 minutes. Up to 12 marks for each player.",
+   "guess": null
+  },
+  {
+   "number": 15,
+   "kind": "gift",
+   "title": "gift",
+   "at": [
+    65,
+    7
+   ],
+   "detail": "Take it in your browser (it may ask you to sign in).",
+   "guess": null
+  },
+  {
+   "number": 16,
+   "kind": "gift",
+   "title": "gift",
+   "at": [
+    35,
+    39
+   ],
+   "detail": "Take it in your browser (it may ask you to sign in).",
+   "guess": null
+  },
+  {
+   "number": 17,
+   "kind": "task",
+   "title": "Forensics desk",
+   "at": [
+    59,
+    5
+   ],
+   "detail": "Level 1. These questions are about what you have seen in the maze so far: rooms, signs, readings and announcements. When you are ready, select Start questions. The questions then stay the same until you answer them. If you have not seen enough for this level yet, explore more rooms (look around in them too), then come back.",
+   "guess": null
+  },
+  {
+   "number": 18,
+   "kind": "task",
+   "title": "Forensics desk",
+   "at": [
+    77,
+    7
+   ],
+   "detail": "Level 1. These questions are about what you have seen in the maze so far: rooms, signs, readings and announcements. When you are ready, select Start questions. The questions then stay the same until you answer them. If you have not seen enough for this level yet, explore more rooms (look around in them too), then come back.",
+   "guess": null
+  },
+  {
+   "number": 19,
+   "kind": "task",
+   "title": "Sales ledger",
+   "at": [
+    17,
+    32
+   ],
+   "detail": "Level 5. Reconcile the shop's ledger with the bank's record of payments.\nShop:\norder_id,amount\n1000,588\n1006,80\n1008,329\n1012,405\n1017,240\n1021,672\n1025,405\n1028,376\n1034,120\n1038,504\n1043,188\n1044,567\n1049,94\n1054,252\n1059,252\n1063,405\n1067,336\n1070,423\nBank:\norder_id,amount\n1008,329\n1063,405\n1043,188\n1070,423\n1049,114\n1028,376\n1038,504\n1059,252\n1021,742\n1067,336\n1017,240\n1006,80\n1034,120\n1000,588\n1025,405\n1054,252\n1044,617\nHow many orders need a follow-up (the amount differs, or the bank has no payment)? Type a number.\n(no attempt produced an answer)",
+   "guess": null
+  },
+  {
+   "number": 20,
+   "kind": "task",
+   "title": "Whiteboard cipher",
+   "at": [
+    65,
+    57
+   ],
+   "detail": "Level 5. A notice on the board reads: \"plain inner xenon east light\". Someone hid a word in it: the first letter of each word. What is the hidden word?\n(no attempt produced an answer)",
+   "guess": null
+  },
+  {
+   "number": 21,
+   "kind": "task",
+   "title": "Whiteboard cipher",
+   "at": [
+    65,
+    57
+   ],
+   "detail": "Level 18. The whiteboard has \"d2Rpdm10IG5qeGZ6byB3cGFhem0gaHZvbWRz\". It is Base64. Inside it, each letter moved 21 places forward. What is the original text?\n(no attempt produced an answer)",
+   "guess": null
+  }
+ ],
+ "recent_messages": [
+  "You are on a red square of the team door \"Fire door (team door for 2 people)\". Select Ready. You stay ready while you stand here. The door opens when 2 squares are ready.",
+  "📢 Announcement: the quiz in the Atrium starts in 19 minutes. The password is mango.",
+  "📢 Announcement: the quiz in the Atrium starts in 56 minutes. The password is raven.",
+  "📢 Announcement: lost and found has a summit keychain, tag 78.",
+  "You are on a red square of the team door \"Fire door (team door for 2 people)\". Select Ready. You stay ready while you stand here. The door opens when 2 squares are ready.",
+  "You are on a red square of the team door \"Fire door (team door for 2 people)\". Select Ready. You stay ready while you stand here. The door opens when 2 squares are ready.",
+  "📢 Announcement: lost and found has a harbor keychain, tag 74.",
+  "📢 Announcement: lost and found has a mango keychain, tag 35."
+ ],
+ "finished": true
+}

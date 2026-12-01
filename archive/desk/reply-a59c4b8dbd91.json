@@ -1,0 +1,46 @@
+{
+ "ok": true,
+ "result": "solved",
+ "message": "Correct. +0.11 marks. Level 18 opens here: a new, harder version worth 0.09 marks.",
+ "spot": {
+  "id": "cipher",
+  "type": "challenge",
+  "label": "Whiteboard",
+  "region": "Lab 6",
+  "challenge": "cipher",
+  "title": "Whiteboard cipher",
+  "text": "A whiteboard with a hidden message. Each level hides it in a new way: shifts, keys, bytes, hidden letters and layers.",
+  "kind": "server",
+  "kind_code": "s",
+  "marks": 0.09,
+  "mastery": 6,
+  "family_marks": 10.86,
+  "family_raw": 62,
+  "after": 0,
+  "level": 18,
+  "levels_done": 17,
+  "policy": "Each wrong answer lowers the marks for this task by 25%.",
+  "status": "open",
+  "attempts": 17,
+  "wrong": 0,
+  "earned": 10.86,
+  "cooldown_until": 0,
+  "variants": 0,
+  "variant": 0,
+  "rolls": 0,
+  "prompt": "Level 18. The whiteboard has \"d2Rpdm10IG5qeGZ6byB3cGFhem0gaHZvbWRz\". It is Base64. Inside it, each letter moved 21 places forward. What is the original text?",
+  "laptop": false,
+  "solves": 6,
+  "answer_type": "text",
+  "verbs": [
+   "answer"
+  ]
+ },
+ "client_ok": null,
+ "marks": 115.07,
+ "clock": {
+  "seconds_left": 576,
+  "marks": 115.07,
+  "since_your_last_reply_s": 5
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "level": 3,
+ "task": {
+  "lab": "bugs",
+  "level": 3,
+  "stage": 2,
+  "system": "refund",
+  "title": "Bug bounty, level 3: Movie ticket refunds",
+  "story": "An AI developer wrote a cinema chain's refund service. Customers say some results are wrong. You cannot see the code. Write at most 10 tests: an input and the exact output the rules say it must give. Good tests catch faulty versions of the software. A test with a wrong expected output would reject correct software: it does not count, and it costs you a little.",
+  "rules": [
+   "A refund request has the ticket price, the booking fee, how many whole hours before the show the customer cancels, membership, the show type and how many tickets the customer already cancelled this month.",
+   "Base refund: 48 hours or more before the show: 100% of the ticket price. From 24 hours up to (not including) 48 hours: 50%. Less than 24 hours: 0%.",
+   "Members who cancel less than 24 hours before (but at least 3 hours before) get 25% instead of 0%.",
+   "Premiere shows: halve the percentage (100% becomes 50%, and so on).",
+   "The booking fee is never refunded.",
+   "If the customer already cancelled 2 or more tickets this month, subtract a ₹20 penalty from the refund.",
+   "A refund is never negative. Round down to a whole rupee."
+  ],
+  "inputs": [
+   "price: whole rupees, 50 to 2000",
+   "fee: whole rupees, 0 to 100",
+   "hours: whole hours before the show, 0 to 500",
+   "member: true or false",
+   "show: \"regular\" or \"premiere\"",
+   "cancelled: tickets already cancelled this month, 0 to 10"
+  ],
+  "output": "The refund in whole rupees.",
+  "examples": [
+   {
+    "input": {
+     "price": 300,
+     "fee": 30,
+     "hours": 53,
+     "member": false,
+     "show": "regular",
+     "cancelled": 0
+    },
+    "expected": 300
+   },
+   {
+    "input": {
+     "price": 250,
+     "fee": 25,
+     "hours": 36,
+     "member": false,
+     "show": "regular",
+     "cancelled": 0
+    },
+    "expected": 125
+   }
+  ],
+  "max_tests": 10,
+  "dev_mutants": [
+   "impl-87b5",
+   "impl-6913",
+   "impl-e72a",
+   "impl-33e5",
+   "impl-1f9a",
+   "impl-e3bc"
+  ]
+ },
+ "checks": {
+  "used": 0,
+  "spent": 0,
+  "next_cost": 0,
+  "max_after_next": 1,
+  "left": 1,
+  "checks_left": 5
+ }
+}
