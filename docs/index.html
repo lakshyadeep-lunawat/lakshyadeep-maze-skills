@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TDS Maze Replay Portal — GyaanFlow</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); max-width: 920px; margin: 0 auto; padding: 24px 16px; line-height: 1.5; }
+    h1 { color: var(--accent); margin-bottom: 4px; }
+    .sub { color: var(--muted); margin-top: 0; margin-bottom: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    select, input[type="file"] { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 15px; margin-bottom: 14px; box-sizing: border-box; }
+    .btn { display: inline-block; background: var(--accent); color: #0f172a; font-weight: 700; padding: 12px 20px; border-radius: 8px; text-decoration: none; border: none; cursor: pointer; font-size: 15px; }
+    .btn:hover { opacity: 0.9; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .status { padding: 12px; border-radius: 8px; background: #0f172a; border: 1px solid var(--border); margin-top: 12px; font-family: monospace; font-size: 13px; white-space: pre-wrap; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+    .slot-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .slot-title { font-weight: 700; color: var(--accent); font-size: 14px; }
+    .slot-time { font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+    .slot-link { font-size: 12px; color: var(--green); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>🧭 TDS ROE Maze — Peer Replay Portal</h1>
+  <p class="sub">Upload your Practice or ROE Maze replay (<code>maze-replay-*.json</code> or <code>*.html</code>) into the exact slot folder to train our shared solver.</p>
+
+  <div class="card">
+    <label for="slotSelect">1. Choose Maze Slot</label>
+    <select id="slotSelect"></select>
+
+    <label for="fileInput">2. Validate Your Replay File Locally (Optional — Auto-Detects Slot)</label>
+    <input type="file" id="fileInput" accept=".json,.html" />
+    <div id="validationBox" class="status" style="display:none;"></div>
+
+    <div style="margin-top: 14px; display: flex; gap: 12px; flex-wrap: wrap;">
+      <a id="uploadBtn" class="btn btn-green" target="_blank" rel="noopener">Upload File to Selected Slot Folder on GitHub ↗</a>
+      <a id="browseBtn" class="btn" target="_blank" rel="noopener">View Slot Files ↗</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">All 10 Maze Slots (Direct Folder Upload Links)</h3>
+    <div id="slotGrid" class="grid"></div>
+  </div>
+
+  <script>
+    const REPO = "GyaanFlow/maze-solving-skills";
+    const SLOTS = [
+      { folder: "01_practice-sandbox",   worldId: "practice-sandbox",   name: "Practice maze (first version, closed)", time: "Mon, Nov 23, 12:00 AM – Thu, Nov 26, 12:00 PM" },
+      { folder: "02_practice-tue",       worldId: "practice-tue",       name: "Practice maze 1 (Tuesday)",             time: "Tue, Nov 24, 8:00 PM – 10:00 PM" },
+      { folder: "03_practice-wed",       worldId: "practice-wed",       name: "Practice maze 2 (Wednesday)",           time: "Wed, Nov 25, 7:30 AM – 9:30 AM" },
+      { folder: "04_practice-new-tasks", worldId: "practice-new-tasks", name: "Practice maze (new tasks, Sat)",        time: "Thu, Nov 26, 5:00 AM – Sat, Nov 28, 11:59 PM" },
+      { folder: "05_practice-thu",       worldId: "practice-thu",       name: "Practice maze 3 (Thursday)",            time: "Thu, Nov 26, 9:00 PM – 11:00 PM" },
+      { folder: "06_practice-fri",       worldId: "practice-fri",       name: "Practice maze 4 (Friday)",              time: "Fri, Nov 27, 6:00 PM – 8:00 PM" },
+      { folder: "07_practice-new-labs",  worldId: "practice-new-labs",  name: "Practice maze: new labs (Sat)",         time: "Fri, Nov 27, 12:00 PM – Sat, Nov 28, 11:59 PM" },
+      { folder: "08_practice-sat",       worldId: "practice-sat",       name: "Practice maze 5 (Saturday)",            time: "Sat, Nov 28, 11:00 AM – 1:00 PM" },
+      { folder: "09_practice-v4-sandbox",worldId: "practice-v4",        name: "Practice maze: v4 sandbox (Sun noon)",  time: "Sat, Nov 28, 7:30 AM – Sun, Nov 29, 12:00 PM" },
+      { folder: "10_final-roe",          worldId: "roe",                name: "Final ROE Maze (Graded Run)",           time: "Sun, Nov 29, 1:00 PM – 2:00 PM" }
+    ];
+
+    const select = document.getElementById("slotSelect");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const browseBtn = document.getElementById("browseBtn");
+    const grid = document.getElementById("slotGrid");
+
+    function updateLinks() {
+      const folder = select.value;
+      uploadBtn.href = `https://github.com/${REPO}/upload/main/replays/${folder}`;
+      browseBtn.href = `https://github.com/${REPO}/tree/main/replays/${folder}`;
+    }
+
+    SLOTS.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.folder;
+      opt.textContent = `${s.name} (${s.time})`;
+      select.appendChild(opt);
+
+      const box = document.createElement("div");
+      box.className = "slot-box";
+      box.innerHTML = `
+        <div class="slot-title">${s.name}</div>
+        <div class="slot-time">${s.time}</div>
+        <a class="slot-link" href="https://github.com/${REPO}/upload/main/replays/${s.folder}" target="_blank" rel="noopener">+ Upload to ${s.folder} ↗</a>
+      `;
+      grid.appendChild(box);
+    });
+
+    select.addEventListener("change", updateLinks);
+    updateLinks();
+
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      const box = document.getElementById("validationBox");
+      if (!file) return;
+      box.style.display = "block";
+      const text = await file.text();
+      if (file.name.endsWith(".json")) {
+        try {
+          const data = JSON.parse(text);
+          if (data.kind !== "tds-maze-replay") throw new Error("Not a valid tds-maze-replay JSON file.");
+          const wid = data.world?.id || "";
+          const match = SLOTS.find(s => wid.includes(s.worldId)) || SLOTS[9];
+          select.value = match.folder;
+          updateLinks();
+          const lastScore = (data.events || []).filter(ev => ev[1] === "score" || ev[1] === "group").slice(-1)[0]?.[4] ?? 0;
+          box.textContent = `✅ Valid Replay Verified!\n• Handle: ${data.player?.handle || "unknown"}\n• World: ${data.world?.title || wid} (${data.world?.w}x${data.world?.h})\n• Final Score: ${lastScore} marks\n• Auto-selected Slot: ${match.folder}\n\nClick the green "Upload File to Selected Slot Folder" button below and drop this file!`;
+        } catch (err) {
+          box.textContent = `❌ Invalid JSON: ${err.message}`;
+        }
+      } else if (file.name.endsWith(".html")) {
+        box.textContent = `✅ HTML Report detected (${(file.size / 1024).toFixed(1)} KB).\nMake sure the right slot is selected above, then click the green Upload button!`;
+      } else {
+        box.textContent = "❌ Only .json or .html replay files are accepted.";
+      }
+    });
+  </script>
+</body>
+</html>
