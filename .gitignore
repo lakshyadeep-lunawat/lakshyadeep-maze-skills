@@ -19,3 +19,4 @@ venv/
 .DS_Store
 Thumbs.db
 community_archive/
+docs/.surge/
